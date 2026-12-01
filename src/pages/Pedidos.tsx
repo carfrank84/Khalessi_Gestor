@@ -1355,7 +1355,7 @@ export default function Pedidos() {
                       className="input-field min-h-[90px]"
                     />
                   ) : (
-                    <p className="bg-gray-50 border border-gray-200 rounded-lg p-3">
+                    <p className="bg-gray-50 border border-gray-200 rounded-lg p-3 whitespace-pre-wrap">
                       {detalleObservaciones || '-'}
                     </p>
                   )}
