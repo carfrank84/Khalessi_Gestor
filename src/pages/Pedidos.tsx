@@ -51,6 +51,7 @@ export default function Pedidos() {
   const [pedidoDetalle, setPedidoDetalle] = useState<Pedido | null>(null)
   const [mostrarDetalle, setMostrarDetalle] = useState(false)
   const [editarDetalle, setEditarDetalle] = useState(false)
+  const [searchProductoDetalle, setSearchProductoDetalle] = useState('')
   const [detalleProductos, setDetalleProductos] = useState<PedidoProducto[]>([])
   const [detalleObservaciones, setDetalleObservaciones] = useState('')
   const [detalleBonificacion, setDetalleBonificacion] = useState('0')
@@ -131,6 +132,17 @@ export default function Pedidos() {
       )
       .slice(0, 5)
   }, [searchProducto, productos])
+
+  const filteredProductosDetalle = useMemo(() => {
+    const termino = searchProductoDetalle.trim().toLowerCase()
+    if (!termino) return []
+    return productos
+      .filter((p) =>
+        String(p.id_producto).includes(termino) ||
+        p.nombre_producto.toLowerCase().includes(termino)
+      )
+      .slice(0, 5)
+  }, [searchProductoDetalle, productos])
 
   const pedidosOrdenados = useMemo(() => {
     return [...pedidos].sort((a, b) => {
@@ -217,6 +229,25 @@ export default function Pedidos() {
     )
   }
 
+  const seleccionarProductoDetalle = (producto: Producto) => {
+    setDetalleProductos((prev) => {
+      const indexExistente = prev.findIndex(
+        (item) => String(item.producto.id_producto) === String(producto.id_producto)
+      )
+
+      if (indexExistente === -1) {
+        return [...prev, { producto, cantidad: 1 }]
+      }
+
+      return prev.map((item, index) =>
+        index === indexExistente
+          ? { ...item, cantidad: obtenerCantidadValida(item.cantidad) + 1 }
+          : item
+      )
+    })
+    setSearchProductoDetalle('')
+  }
+
   const removerProductoDetalle = (index: number) => {
     setDetalleProductos((prev) => prev.filter((_, i) => i !== index))
   }
@@ -261,6 +292,7 @@ export default function Pedidos() {
     const productosDetalle = (pedido.productos || []).map((item) => enriquecerProducto(item))
     setPedidoDetalle({ ...pedido, productos: productosDetalle })
     setDetalleProductos(productosDetalle)
+    setSearchProductoDetalle('')
     setDetalleObservaciones(pedido.observaciones || '')
     setDetalleBonificacion(String(pedido.bonificacion || 0))
     setEditarDetalle(false)
@@ -271,6 +303,7 @@ export default function Pedidos() {
     setMostrarDetalle(false)
     setEditarDetalle(false)
     setPedidoDetalle(null)
+    setSearchProductoDetalle('')
     setDetalleProductos([])
     setDetalleObservaciones('')
     setDetalleBonificacion('0')
@@ -317,11 +350,22 @@ export default function Pedidos() {
         observaciones: detalleObservaciones,
         bonificacion: detalleBonificacionAplicada,
       })
+      setSearchProductoDetalle('')
       setEditarDetalle(false)
     } catch (err) {
       console.error('Error al guardar cambios del pedido:', err)
       window.alert('No se pudo actualizar el pedido')
     }
+  }
+
+  const cancelarEdicionPedido = () => {
+    if (pedidoDetalle) {
+      setDetalleProductos(pedidoDetalle.productos || [])
+      setDetalleObservaciones(pedidoDetalle.observaciones || '')
+      setDetalleBonificacion(String(pedidoDetalle.bonificacion || 0))
+    }
+    setSearchProductoDetalle('')
+    setEditarDetalle(false)
   }
 
   const construirHtmlRemito = (modo: 'print' | 'jpg' = 'print') => {
@@ -1363,6 +1407,44 @@ export default function Pedidos() {
 
                 <div className="mb-4">
                   <h3 className="font-semibold mb-2">Productos</h3>
+                  {editarDetalle && (
+                    <div className="mb-3">
+                      <label className="block text-sm text-gray-500 mb-2" htmlFor="buscar-producto-detalle">
+                        Agregar producto al pedido
+                      </label>
+                      <input
+                        id="buscar-producto-detalle"
+                        type="text"
+                        value={searchProductoDetalle}
+                        onChange={(e) => setSearchProductoDetalle(e.target.value)}
+                        className="input-field"
+                        placeholder="Buscar por ID o nombre..."
+                      />
+                      {searchProductoDetalle.trim() && (
+                        <div className="mt-2 border border-gray-200 rounded-lg overflow-hidden">
+                          {filteredProductosDetalle.length > 0 ? (
+                            filteredProductosDetalle.map((producto) => (
+                              <button
+                                key={producto.id_producto}
+                                type="button"
+                                onClick={() => seleccionarProductoDetalle(producto)}
+                                className="w-full flex justify-between items-center gap-3 px-3 py-2 text-left hover:bg-gray-50 border-b border-gray-100 last:border-b-0"
+                              >
+                                <span>{producto.nombre_producto}</span>
+                                <span className="shrink-0 font-medium">
+                                  Agregar · ${producto.precio_venta.toFixed(2)}
+                                </span>
+                              </button>
+                            ))
+                          ) : (
+                            <p className="px-3 py-2 text-sm text-gray-500">
+                              No se encontraron productos.
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
                   <div className="space-y-2">
                     {detalleProductos.length === 0 && (
                       <p className="text-sm text-gray-500">No hay productos cargados en este pedido.</p>
@@ -1469,7 +1551,7 @@ export default function Pedidos() {
                     <>
                       <button
                         type="button"
-                        onClick={() => setEditarDetalle(false)}
+                        onClick={cancelarEdicionPedido}
                         className="btn-secondary"
                       >
                         Cancelar
