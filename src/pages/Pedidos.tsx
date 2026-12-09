@@ -51,6 +51,7 @@ export default function Pedidos() {
   const [pedidoDetalle, setPedidoDetalle] = useState<Pedido | null>(null)
   const [mostrarDetalle, setMostrarDetalle] = useState(false)
   const [editarDetalle, setEditarDetalle] = useState(false)
+  const [pestanaPedidos, setPestanaPedidos] = useState<'produccion' | 'finalizados'>('produccion')
   const [searchProductoDetalle, setSearchProductoDetalle] = useState('')
   const [detalleProductos, setDetalleProductos] = useState<PedidoProducto[]>([])
   const [detalleObservaciones, setDetalleObservaciones] = useState('')
@@ -179,6 +180,16 @@ export default function Pedidos() {
       return coincideEstado && coincideId
     })
   }, [pedidosOrdenados, estadoFiltro, idFiltro])
+
+  const pedidosEnProduccion = pedidosFiltrados.filter(
+    (pedido) => pedido.estado !== 'Entregado' || pedido.pago !== 'Pagado'
+  )
+  const pedidosFinalizados = pedidosFiltrados.filter(
+    (pedido) => pedido.estado === 'Entregado' && pedido.pago === 'Pagado'
+  )
+  const pedidosDePestana = pestanaPedidos === 'produccion'
+    ? pedidosEnProduccion
+    : pedidosFinalizados
 
   const seleccionarCliente = (cliente: Cliente) => {
     setSelectedCliente(cliente)
@@ -1339,12 +1350,63 @@ export default function Pedidos() {
             </div>
           </FormCard>
 
-          <DataTable
-            columns={columns}
-            data={pedidosFiltrados}
-            searchable
-            searchPlaceholder="Buscar pedido..."
-          />
+          <div className="mt-6">
+            <div
+              role="tablist"
+              aria-label="Pedidos por estado de producción y pago"
+              className="flex border-b border-gray-200"
+            >
+              <button
+                id="pedidos-tab-produccion"
+                type="button"
+                role="tab"
+                aria-selected={pestanaPedidos === 'produccion'}
+                aria-controls="pedidos-tabpanel"
+                onClick={() => setPestanaPedidos('produccion')}
+                className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+                  pestanaPedidos === 'produccion'
+                    ? 'border-violet-600 text-violet-700'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                En producción
+                <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">
+                  {pedidosEnProduccion.length}
+                </span>
+              </button>
+              <button
+                id="pedidos-tab-finalizados"
+                type="button"
+                role="tab"
+                aria-selected={pestanaPedidos === 'finalizados'}
+                aria-controls="pedidos-tabpanel"
+                onClick={() => setPestanaPedidos('finalizados')}
+                className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+                  pestanaPedidos === 'finalizados'
+                    ? 'border-violet-600 text-violet-700'
+                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                Finalizados y pagados
+                <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">
+                  {pedidosFinalizados.length}
+                </span>
+              </button>
+            </div>
+            <div
+              id="pedidos-tabpanel"
+              role="tabpanel"
+              aria-labelledby={pestanaPedidos === 'produccion' ? 'pedidos-tab-produccion' : 'pedidos-tab-finalizados'}
+              className="pt-4"
+            >
+              <DataTable
+                columns={columns}
+                data={pedidosDePestana}
+                searchable
+                searchPlaceholder="Buscar pedido..."
+              />
+            </div>
+          </div>
 
           {(estadoFiltro || idFiltro) && (
             <div className="mt-4 rounded-lg border border-violet-200 bg-violet-50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
