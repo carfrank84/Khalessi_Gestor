@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import Sidebar from '../components/Sidebar'
 import FormCard from '../components/FormCard'
 import DataTable from '../components/DataTable'
-import { Pedido, Cliente, Producto, PedidoProducto } from '../types'
+import { Pedido, Cliente, Producto, PedidoProducto, TipoPedido } from '../types'
 import { useClientes } from '../hooks/useClientes'
 import { useProductos } from '../hooks/useProductos'
 import { usePedidos } from '../hooks/usePedidos'
@@ -46,12 +46,15 @@ export default function Pedidos() {
   const [selectedProductos, setSelectedProductos] = useState<PedidoProducto[]>([])
   const [searchCliente, setSearchCliente] = useState('')
   const [searchProducto, setSearchProducto] = useState('')
+  const [tipoPedido, setTipoPedido] = useState<TipoPedido | ''>('')
   const [bonificacion, setBonificacion] = useState('0')
   const [observaciones, setObservaciones] = useState('')
   const [pedidoDetalle, setPedidoDetalle] = useState<Pedido | null>(null)
   const [mostrarDetalle, setMostrarDetalle] = useState(false)
   const [editarDetalle, setEditarDetalle] = useState(false)
-  const [pestanaPedidos, setPestanaPedidos] = useState<'produccion' | 'finalizados'>('produccion')
+  const [pestanaPedidos, setPestanaPedidos] = useState<
+    'produccion' | 'agendas' | 'imprenta' | 'finalizados'
+  >('produccion')
   const [searchProductoDetalle, setSearchProductoDetalle] = useState('')
   const [detalleProductos, setDetalleProductos] = useState<PedidoProducto[]>([])
   const [detalleObservaciones, setDetalleObservaciones] = useState('')
@@ -184,12 +187,51 @@ export default function Pedidos() {
   const pedidosEnProduccion = pedidosFiltrados.filter(
     (pedido) => pedido.estado !== 'Entregado' || pedido.pago !== 'Pagado'
   )
+  const pedidosAgendas = pedidosEnProduccion.filter(
+    (pedido) => pedido.tipo_pedido === 'Agendas'
+  )
+  const pedidosImprenta = pedidosEnProduccion.filter(
+    (pedido) => pedido.tipo_pedido === 'Imprenta'
+  )
   const pedidosFinalizados = pedidosFiltrados.filter(
     (pedido) => pedido.estado === 'Entregado' && pedido.pago === 'Pagado'
   )
-  const pedidosDePestana = pestanaPedidos === 'produccion'
-    ? pedidosEnProduccion
-    : pedidosFinalizados
+  const pedidosDePestana = {
+    produccion: pedidosEnProduccion,
+    agendas: pedidosAgendas,
+    imprenta: pedidosImprenta,
+    finalizados: pedidosFinalizados,
+  }[pestanaPedidos]
+  const pestanasPedidos = [
+    {
+      id: 'produccion',
+      label: 'En producción',
+      count: pedidosEnProduccion.length,
+      activeClass: 'border-violet-300 bg-violet-100 text-violet-900 shadow-sm',
+      countClass: 'bg-white/80 text-violet-800',
+    },
+    {
+      id: 'agendas',
+      label: 'Agendas',
+      count: pedidosAgendas.length,
+      activeClass: 'border-amber-300 bg-amber-100 text-amber-950 shadow-sm',
+      countClass: 'bg-white/80 text-amber-900',
+    },
+    {
+      id: 'imprenta',
+      label: 'Imprenta',
+      count: pedidosImprenta.length,
+      activeClass: 'border-blue-300 bg-blue-100 text-blue-950 shadow-sm',
+      countClass: 'bg-white/80 text-blue-900',
+    },
+    {
+      id: 'finalizados',
+      label: 'Finalizados y pagados',
+      count: pedidosFinalizados.length,
+      activeClass: 'border-emerald-300 bg-emerald-100 text-emerald-950 shadow-sm',
+      countClass: 'bg-white/80 text-emerald-900',
+    },
+  ] as const
 
   const seleccionarCliente = (cliente: Cliente) => {
     setSelectedCliente(cliente)
@@ -269,6 +311,11 @@ export default function Pedidos() {
       return
     }
 
+    if (!tipoPedido) {
+      alert('Seleccione si el pedido es de Agendas o Imprenta')
+      return
+    }
+
     const total_costo = selectedProductos.reduce(
       (sum, item) => sum + item.producto.precio_costo * obtenerCantidadValida(item.cantidad),
       0
@@ -281,6 +328,7 @@ export default function Pedidos() {
     const newPedido: Omit<Pedido, 'id_pedido'> = {
       id_cliente: selectedCliente.id_cliente,
       productos: selectedProductos,
+      tipo_pedido: tipoPedido,
       fecha: new Date().toISOString().split('T')[0],
       total_costo,
       total_venta: Math.max(0, total_venta - bonificacionAplicada),
@@ -295,6 +343,8 @@ export default function Pedidos() {
     setSelectedCliente(null)
     setSelectedProductos([])
     setSearchCliente('')
+    setSearchProducto('')
+    setTipoPedido('')
     setBonificacion('0')
     setObservaciones('')
   }
@@ -1085,6 +1135,23 @@ export default function Pedidos() {
       render: (productos: PedidoProducto[]) => productos?.length || 0,
     },
     {
+      key: 'tipo_pedido',
+      label: 'Tipo',
+      render: (tipo: TipoPedido | null | undefined) => (
+        tipo === 'Agendas' ? (
+          <span className="inline-flex rounded-full border border-amber-200 bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">
+            Agendas
+          </span>
+        ) : tipo === 'Imprenta' ? (
+          <span className="inline-flex rounded-full border border-blue-200 bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-900">
+            Imprenta
+          </span>
+        ) : (
+          <span className="text-xs text-gray-500">Sin clasificar</span>
+        )
+      ),
+    },
+    {
       key: 'total_venta',
       label: 'Total',
       render: (value: number) => `$${value.toFixed(2)}`,
@@ -1255,6 +1322,29 @@ export default function Pedidos() {
               </div>
 
               <div>
+                <label htmlFor="tipo-pedido" className="block text-sm font-medium text-gray-700 mb-2">
+                  Tipo de pedido
+                </label>
+                <select
+                  id="tipo-pedido"
+                  value={tipoPedido}
+                  onChange={(e) => setTipoPedido(e.target.value as TipoPedido | '')}
+                  className={`input-field ${
+                    tipoPedido === 'Agendas'
+                      ? 'border-amber-300 bg-amber-50 text-amber-950 focus:ring-amber-400'
+                      : tipoPedido === 'Imprenta'
+                        ? 'border-blue-300 bg-blue-50 text-blue-950 focus:ring-blue-400'
+                        : ''
+                  }`}
+                  required
+                >
+                  <option value="">Seleccionar tipo...</option>
+                  <option value="Agendas">Agendas</option>
+                  <option value="Imprenta">Imprenta</option>
+                </select>
+              </div>
+
+              <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Bonificación ($)
                 </label>
@@ -1353,53 +1443,46 @@ export default function Pedidos() {
           <div className="mt-6">
             <div
               role="tablist"
-              aria-label="Pedidos por estado de producción y pago"
-              className="flex border-b border-gray-200"
+              aria-label="Pedidos por categoría y estado"
+              className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-slate-100/80 p-2"
             >
-              <button
-                id="pedidos-tab-produccion"
-                type="button"
-                role="tab"
-                aria-selected={pestanaPedidos === 'produccion'}
-                aria-controls="pedidos-tabpanel"
-                onClick={() => setPestanaPedidos('produccion')}
-                className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
-                  pestanaPedidos === 'produccion'
-                    ? 'border-violet-600 text-violet-700'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                En producción
-                <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">
-                  {pedidosEnProduccion.length}
-                </span>
-              </button>
-              <button
-                id="pedidos-tab-finalizados"
-                type="button"
-                role="tab"
-                aria-selected={pestanaPedidos === 'finalizados'}
-                aria-controls="pedidos-tabpanel"
-                onClick={() => setPestanaPedidos('finalizados')}
-                className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
-                  pestanaPedidos === 'finalizados'
-                    ? 'border-violet-600 text-violet-700'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                Finalizados y pagados
-                <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">
-                  {pedidosFinalizados.length}
-                </span>
-              </button>
+              {pestanasPedidos.map((pestana) => {
+                const activa = pestanaPedidos === pestana.id
+                return (
+                  <button
+                    key={pestana.id}
+                    id={`pedidos-tab-${pestana.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={activa}
+                    aria-controls="pedidos-tabpanel"
+                    onClick={() => setPestanaPedidos(pestana.id)}
+                    className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all ${
+                      activa
+                        ? pestana.activeClass
+                        : 'border-transparent bg-white/70 text-slate-600 hover:bg-white hover:text-slate-900 hover:shadow-sm'
+                    }`}
+                  >
+                    {pestana.label}
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                        activa ? pestana.countClass : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {pestana.count}
+                    </span>
+                  </button>
+                )
+              })}
             </div>
             <div
               id="pedidos-tabpanel"
               role="tabpanel"
-              aria-labelledby={pestanaPedidos === 'produccion' ? 'pedidos-tab-produccion' : 'pedidos-tab-finalizados'}
+              aria-labelledby={`pedidos-tab-${pestanaPedidos}`}
               className="pt-4"
             >
               <DataTable
+                key={pestanaPedidos}
                 columns={columns}
                 data={pedidosDePestana}
                 searchable
@@ -1449,6 +1532,20 @@ export default function Pedidos() {
                   <div>
                     <p className="text-sm text-gray-500">Cliente ID</p>
                     <p className="font-semibold">{pedidoDetalle.id_cliente}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-500">Tipo de pedido</p>
+                    {pedidoDetalle.tipo_pedido === 'Agendas' ? (
+                      <span className="mt-1 inline-flex rounded-full border border-amber-200 bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">
+                        Agendas
+                      </span>
+                    ) : pedidoDetalle.tipo_pedido === 'Imprenta' ? (
+                      <span className="mt-1 inline-flex rounded-full border border-blue-200 bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-900">
+                        Imprenta
+                      </span>
+                    ) : (
+                      <p className="font-semibold text-gray-500">Sin clasificar</p>
+                    )}
                   </div>
                 </div>
 

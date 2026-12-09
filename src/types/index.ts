@@ -27,10 +27,13 @@ export interface PedidoProducto {
   cantidad: number;
 }
 
+export type TipoPedido = 'Agendas' | 'Imprenta';
+
 export interface Pedido {
   id_pedido: string;
   id_cliente: string | number;
   productos: PedidoProducto[];
+  tipo_pedido?: TipoPedido | null;
   fecha: string;
   total_costo: number;
   total_venta: number;

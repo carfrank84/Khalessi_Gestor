@@ -99,11 +99,17 @@ src/
    - id_pedido (text, primary key)
    - cliente (jsonb)
    - productos (jsonb)
+   - tipo_pedido (text: `Agendas` o `Imprenta`)
    - fecha (text)
    - total_costo (numeric)
    - total_venta (numeric)
    - estado (text)
    - pago (text)
+
+Para agregar la clasificación a una base existente, ejecuta el script
+[`supabase/migrations/20261209_add_tipo_pedido_to_pedidos.sql`](./supabase/migrations/20261209_add_tipo_pedido_to_pedidos.sql)
+en el editor SQL de Supabase antes de desplegar la nueva versión. Los pedidos
+existentes conservarán el campo vacío hasta que se clasifiquen.
 
 ## 🎨 Tecnologías
 

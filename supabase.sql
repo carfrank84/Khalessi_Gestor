@@ -44,6 +44,7 @@ CREATE TABLE pedidos (
   fecha DATE NOT NULL,
   total_costo DECIMAL(10, 2) NOT NULL,
   total_venta DECIMAL(10, 2) NOT NULL,
+  tipo_pedido VARCHAR(20) CHECK (tipo_pedido IN ('Agendas', 'Imprenta')),
   observaciones TEXT,
   bonificacion DECIMAL(10, 2) NOT NULL DEFAULT 0,
   monto_senia DECIMAL(10, 2) NOT NULL DEFAULT 0,
