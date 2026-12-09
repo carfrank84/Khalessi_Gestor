@@ -53,8 +53,8 @@ export default function Pedidos() {
   const [mostrarDetalle, setMostrarDetalle] = useState(false)
   const [editarDetalle, setEditarDetalle] = useState(false)
   const [pestanaPedidos, setPestanaPedidos] = useState<
-    'produccion' | 'agendas' | 'imprenta' | 'finalizados'
-  >('produccion')
+    'agendas' | 'imprenta' | 'finalizados'
+  >(searchParams.get('tipo') === 'Imprenta' ? 'imprenta' : 'agendas')
   const [searchProductoDetalle, setSearchProductoDetalle] = useState('')
   const [detalleProductos, setDetalleProductos] = useState<PedidoProducto[]>([])
   const [detalleTipoPedido, setDetalleTipoPedido] = useState<TipoPedido | ''>('')
@@ -198,19 +198,11 @@ export default function Pedidos() {
     (pedido) => pedido.estado === 'Entregado' && pedido.pago === 'Pagado'
   )
   const pedidosDePestana = {
-    produccion: pedidosEnProduccion,
     agendas: pedidosAgendas,
     imprenta: pedidosImprenta,
     finalizados: pedidosFinalizados,
   }[pestanaPedidos]
   const pestanasPedidos = [
-    {
-      id: 'produccion',
-      label: 'En producción',
-      count: pedidosEnProduccion.length,
-      activeClass: 'border-violet-300 bg-violet-100 text-violet-900 shadow-sm',
-      countClass: 'bg-white/80 text-violet-800',
-    },
     {
       id: 'agendas',
       label: 'Agendas',

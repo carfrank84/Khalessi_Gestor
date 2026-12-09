@@ -55,6 +55,7 @@ export default function Dashboard() {
           cliente: nombreCliente,
           fecha: formatearFecha(pedido.fecha),
           total: pedido.total_venta || 0,
+          tipo_pedido: pedido.tipo_pedido,
         }
       })
   }, [pedidos, clientes])
@@ -112,12 +113,20 @@ export default function Dashboard() {
           <div className="max-w-4xl mx-auto rounded-xl border border-violet-200 bg-white/90 backdrop-blur-sm p-6 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
               <h3 className="text-lg font-semibold text-zinc-900">Pedidos pendientes (acceso rápido)</h3>
-              <Link
-                to="/pedidos?estado=Pendiente"
-                className="inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-semibold text-black bg-gradient-to-r from-amber-300 to-amber-500 hover:from-amber-200 hover:to-amber-400 transition-colors"
-              >
-                Ver todos los pendientes
-              </Link>
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  to="/pedidos?estado=Pendiente&tipo=Agendas"
+                  className="inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-semibold text-amber-950 bg-gradient-to-r from-amber-200 to-amber-400 hover:from-amber-100 hover:to-amber-300 transition-colors"
+                >
+                  Pendientes de Agendas
+                </Link>
+                <Link
+                  to="/pedidos?estado=Pendiente&tipo=Imprenta"
+                  className="inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-semibold text-blue-950 bg-gradient-to-r from-blue-200 to-blue-400 hover:from-blue-100 hover:to-blue-300 transition-colors"
+                >
+                  Pendientes de Imprenta
+                </Link>
+              </div>
             </div>
 
             {pedidosPendientesListado.length === 0 ? (
@@ -127,7 +136,7 @@ export default function Dashboard() {
                 {pedidosPendientesListado.map((pedido) => (
                   <Link
                     key={pedido.id}
-                    to={`/pedidos?estado=Pendiente&id=${encodeURIComponent(pedido.id)}`}
+                    to={`/pedidos?estado=Pendiente&id=${encodeURIComponent(pedido.id)}${pedido.tipo_pedido ? `&tipo=${encodeURIComponent(pedido.tipo_pedido)}` : ''}`}
                     className="block rounded-lg border border-violet-100 bg-zinc-50 hover:bg-violet-50 transition-colors px-4 py-3"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
