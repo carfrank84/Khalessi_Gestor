@@ -57,6 +57,7 @@ export default function Pedidos() {
   >('produccion')
   const [searchProductoDetalle, setSearchProductoDetalle] = useState('')
   const [detalleProductos, setDetalleProductos] = useState<PedidoProducto[]>([])
+  const [detalleTipoPedido, setDetalleTipoPedido] = useState<TipoPedido | ''>('')
   const [detalleObservaciones, setDetalleObservaciones] = useState('')
   const [detalleBonificacion, setDetalleBonificacion] = useState('0')
 
@@ -353,6 +354,7 @@ export default function Pedidos() {
     const productosDetalle = (pedido.productos || []).map((item) => enriquecerProducto(item))
     setPedidoDetalle({ ...pedido, productos: productosDetalle })
     setDetalleProductos(productosDetalle)
+    setDetalleTipoPedido(pedido.tipo_pedido || '')
     setSearchProductoDetalle('')
     setDetalleObservaciones(pedido.observaciones || '')
     setDetalleBonificacion(String(pedido.bonificacion || 0))
@@ -366,6 +368,7 @@ export default function Pedidos() {
     setPedidoDetalle(null)
     setSearchProductoDetalle('')
     setDetalleProductos([])
+    setDetalleTipoPedido('')
     setDetalleObservaciones('')
     setDetalleBonificacion('0')
   }
@@ -399,6 +402,7 @@ export default function Pedidos() {
         productos: detalleProductos,
         total_costo: detalleTotalCosto,
         total_venta: detalleTotalFinal,
+        tipo_pedido: detalleTipoPedido || null,
         observaciones: detalleObservaciones,
         bonificacion: detalleBonificacionAplicada,
       })
@@ -408,6 +412,7 @@ export default function Pedidos() {
         productos: detalleProductos,
         total_costo: detalleTotalCosto,
         total_venta: detalleTotalFinal,
+        tipo_pedido: detalleTipoPedido || null,
         observaciones: detalleObservaciones,
         bonificacion: detalleBonificacionAplicada,
       })
@@ -422,6 +427,7 @@ export default function Pedidos() {
   const cancelarEdicionPedido = () => {
     if (pedidoDetalle) {
       setDetalleProductos(pedidoDetalle.productos || [])
+      setDetalleTipoPedido(pedidoDetalle.tipo_pedido || '')
       setDetalleObservaciones(pedidoDetalle.observaciones || '')
       setDetalleBonificacion(String(pedidoDetalle.bonificacion || 0))
     }
@@ -1535,7 +1541,23 @@ export default function Pedidos() {
                   </div>
                   <div>
                     <p className="text-sm text-gray-500">Tipo de pedido</p>
-                    {pedidoDetalle.tipo_pedido === 'Agendas' ? (
+                    {editarDetalle ? (
+                      <select
+                        value={detalleTipoPedido}
+                        onChange={(e) => setDetalleTipoPedido(e.target.value as TipoPedido | '')}
+                        className={`input-field mt-1 ${
+                          detalleTipoPedido === 'Agendas'
+                            ? 'border-amber-300 bg-amber-50 text-amber-950 focus:ring-amber-400'
+                            : detalleTipoPedido === 'Imprenta'
+                              ? 'border-blue-300 bg-blue-50 text-blue-950 focus:ring-blue-400'
+                              : ''
+                        }`}
+                      >
+                        <option value="">Sin clasificar</option>
+                        <option value="Agendas">Agendas</option>
+                        <option value="Imprenta">Imprenta</option>
+                      </select>
+                    ) : pedidoDetalle.tipo_pedido === 'Agendas' ? (
                       <span className="mt-1 inline-flex rounded-full border border-amber-200 bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">
                         Agendas
                       </span>
