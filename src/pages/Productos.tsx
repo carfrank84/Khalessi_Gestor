@@ -48,8 +48,15 @@ export default function Productos() {
       })
     } catch (err) {
       console.error('Error al guardar producto:', err)
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : typeof err === 'object' && err !== null && 'message' in err &&
+              typeof err.message === 'string'
+            ? err.message
+            : null
       window.alert(
-        `No se pudo guardar el producto${err instanceof Error ? `: ${err.message}` : '.'}`
+        `No se pudo guardar el producto${errorMessage ? `: ${errorMessage}` : '.'}`
       )
     }
   }
