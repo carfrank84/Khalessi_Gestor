@@ -90,6 +90,11 @@ src/
    - precio_costo (numeric)
    - precio_venta (numeric)
 
+En el formulario de productos solo se carga el precio de venta. Los productos
+nuevos guardan precio_costo en 0; al editar productos existentes se conserva su
+costo actual. Los pedidos de productos con costo 0 reflejan ese costo y calculan
+la ganancia sobre el total vendido.
+
 3. **insumos**
    - id_insumo (text, primary key)
    - nombre_insumo (text)
