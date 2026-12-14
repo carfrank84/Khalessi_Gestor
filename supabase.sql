@@ -21,6 +21,7 @@ CREATE TABLE clientes (
 CREATE TABLE productos (
   id_producto BIGSERIAL PRIMARY KEY,
   nombre_producto VARCHAR(200) NOT NULL,
+  detalle TEXT,
   precio_costo DECIMAL(10, 2) NOT NULL,
   precio_venta DECIMAL(10, 2) NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

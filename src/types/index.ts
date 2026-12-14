@@ -10,6 +10,7 @@ export interface Cliente {
 export interface Producto {
   id_producto: string;
   nombre_producto: string;
+  detalle?: string | null;
   precio_costo: number;
   precio_venta: number;
 }

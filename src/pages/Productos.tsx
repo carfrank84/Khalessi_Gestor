@@ -16,6 +16,7 @@ export default function Productos() {
   const { productos, loading, error, addProducto, updateProducto, deleteProducto } = useProductos()
   const [formData, setFormData] = useState({
     nombre_producto: '',
+    detalle: '',
     precio_costo: '',
     precio_venta: '',
   })
@@ -96,6 +97,7 @@ export default function Productos() {
     if (editingId) {
       updateProducto(editingId, {
         nombre_producto: formData.nombre_producto,
+        detalle: formData.detalle,
         precio_costo: precioCostoNumero,
         precio_venta: precioVentaNumero,
       })
@@ -103,6 +105,7 @@ export default function Productos() {
     } else {
       addProducto({
         nombre_producto: formData.nombre_producto,
+        detalle: formData.detalle,
         precio_costo: precioCostoNumero,
         precio_venta: precioVentaNumero,
       })
@@ -110,6 +113,7 @@ export default function Productos() {
 
     setFormData({
       nombre_producto: '',
+      detalle: '',
       precio_costo: '',
       precio_venta: '',
     })
@@ -119,6 +123,7 @@ export default function Productos() {
   const handleEdit = (producto: Producto) => {
     setFormData({
       nombre_producto: producto.nombre_producto,
+      detalle: producto.detalle || '',
       precio_costo: producto.precio_costo.toString(),
       precio_venta: producto.precio_venta.toString(),
     })
@@ -130,6 +135,7 @@ export default function Productos() {
     setModoCalculo('costo')
     setFormData({
       nombre_producto: '',
+      detalle: '',
       precio_costo: '',
       precio_venta: '',
     })
@@ -148,6 +154,11 @@ export default function Productos() {
   const columns = [
     { key: 'id_producto', label: 'ID' },
     { key: 'nombre_producto', label: 'Nombre' },
+    {
+      key: 'detalle',
+      label: 'Detalle',
+      render: (value: string | null | undefined) => value?.trim() || '-',
+    },
     {
       key: 'precio_costo',
       label: 'Precio Costo',
@@ -217,6 +228,19 @@ export default function Productos() {
                   onChange={(e) => setFormData({ ...formData, nombre_producto: e.target.value })}
                   className="input-field"
                   required
+                />
+              </div>
+
+              <div className="md:col-span-3">
+                <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="detalle-producto">
+                  Detalle
+                </label>
+                <textarea
+                  id="detalle-producto"
+                  value={formData.detalle}
+                  onChange={(e) => setFormData({ ...formData, detalle: e.target.value })}
+                  className="input-field min-h-[90px] resize-y"
+                  placeholder="Escribí las especificaciones o características del producto..."
                 />
               </div>
 

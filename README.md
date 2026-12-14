@@ -86,6 +86,7 @@ src/
 2. **productos**
    - id_producto (text, primary key)
    - nombre_producto (text)
+   - detalle (text, opcional)
    - precio_costo (numeric)
    - precio_venta (numeric)
 
@@ -110,6 +111,10 @@ Para agregar la clasificación a una base existente, ejecuta el script
 [`supabase/migrations/20261209_add_tipo_pedido_to_pedidos.sql`](./supabase/migrations/20261209_add_tipo_pedido_to_pedidos.sql)
 en el editor SQL de Supabase antes de desplegar la nueva versión. Los pedidos
 existentes conservarán el campo vacío hasta que se clasifiquen.
+
+Para guardar detalles de productos en una base existente, ejecuta
+[`supabase/migrations/20261214_add_detalle_to_productos.sql`](./supabase/migrations/20261214_add_detalle_to_productos.sql)
+en el editor SQL de Supabase antes de desplegar la nueva versión.
 
 ## 🎨 Tecnologías
 
