@@ -52,6 +52,9 @@ export const supabaseService = {
   async updateProducto(id: string, producto: any) {
     const { data, error } = await supabase.from('productos').update(producto).eq('id_producto', id).select()
     if (error) throw error
+    if (!data?.length) {
+      throw new Error(`No se encontró el producto con ID ${id} para actualizar`)
+    }
     return data
   },
 

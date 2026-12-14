@@ -16,7 +16,7 @@ export default function Productos() {
 
   const precioVentaNumero = parseFloat(formData.precio_venta)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
     if (!Number.isFinite(precioVentaNumero) || precioVentaNumero < 0) {
@@ -24,27 +24,34 @@ export default function Productos() {
       return
     }
 
-    if (editingId) {
-      updateProducto(editingId, {
-        nombre_producto: formData.nombre_producto,
-        detalle: formData.detalle,
-        precio_venta: precioVentaNumero,
-      })
-      setEditingId(null)
-    } else {
-      addProducto({
-        nombre_producto: formData.nombre_producto,
-        detalle: formData.detalle,
-        precio_costo: 0,
-        precio_venta: precioVentaNumero,
-      })
-    }
+    try {
+      if (editingId) {
+        await updateProducto(editingId, {
+          nombre_producto: formData.nombre_producto,
+          detalle: formData.detalle,
+          precio_venta: precioVentaNumero,
+        })
+        setEditingId(null)
+      } else {
+        await addProducto({
+          nombre_producto: formData.nombre_producto,
+          detalle: formData.detalle,
+          precio_costo: 0,
+          precio_venta: precioVentaNumero,
+        })
+      }
 
-    setFormData({
-      nombre_producto: '',
-      detalle: '',
-      precio_venta: '',
-    })
+      setFormData({
+        nombre_producto: '',
+        detalle: '',
+        precio_venta: '',
+      })
+    } catch (err) {
+      console.error('Error al guardar producto:', err)
+      window.alert(
+        `No se pudo guardar el producto${err instanceof Error ? `: ${err.message}` : '.'}`
+      )
+    }
   }
 
   const handleEdit = (producto: Producto) => {
@@ -53,7 +60,7 @@ export default function Productos() {
       detalle: producto.detalle || '',
       precio_venta: producto.precio_venta.toString(),
     })
-    setEditingId(producto.id_producto)
+    setEditingId(String(producto.id_producto))
   }
 
   const handleCancel = () => {

@@ -38,9 +38,13 @@ export function useProductos() {
 
   const updateProducto = async (id: string, producto: Partial<Producto>) => {
     try {
-      await supabaseService.updateProducto(id, producto)
-      setProductos(
-        productos.map((p) => (p.id_producto === id ? { ...p, ...producto } : p))
+      const updatedProducto = await supabaseService.updateProducto(id, producto)
+      setProductos((current) =>
+        current.map((p) =>
+          String(p.id_producto) === String(id)
+            ? { ...p, ...producto, ...(updatedProducto[0] || {}) }
+            : p
+        )
       )
     } catch (err) {
       console.error('Error al actualizar producto:', err)
